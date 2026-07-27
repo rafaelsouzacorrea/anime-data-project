@@ -3,7 +3,7 @@
 Pipeline de dados + dashboard que extrai animes da [API Jikan](https://jikan.moe/),
 armazena em um banco relacional e apresenta rankings e recomendações.
 
-**Demo ao vivo:** _(adicionar link do Streamlit Cloud aqui depois do deploy)_
+**Demo ao vivo:** https://rafaelcorrea-animes.streamlit.app/
 
 ## Arquitetura
 
@@ -40,10 +40,10 @@ anime-data-project/
 
 ## Roadmap
 
-- [ ] Extração com cache e retry
-- [ ] Modelo de dados (SQLite normalizado)
-- [ ] Transformação e carga
-- [ ] Rankings (geral e por temporada)
-- [ ] Recomendador por similaridade de gêneros
-- [ ] Dashboard Streamlit
-- [ ] Deploy no Streamlit Community Cloud
+- [x] Extração com cache e retry
+- [x] Modelo de dados (SQLite normalizado)
+- [x] Transformação e carga
+- [x] Rankings (geral e por temporada)
+- [x] Recomendador por similaridade de gêneros
+- [x] Dashboard Streamlit
+- [x] Deploy no Streamlit Community Cloud
