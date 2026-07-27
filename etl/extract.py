@@ -34,12 +34,12 @@ def _cached_get(endpoint: str, params: dict | None = None) -> dict:
         # forca gzip/deflate: a API da Jikan retorna 504 quando o urllib3
         # oferece "zstd" no Accept-Encoding (comportamento observado em prod)
         response = requests.get(
-            url, params=params, timeout=15,
+            url, params=params, timeout=30,
             headers={"Accept-Encoding": "gzip, deflate"},
         )
-        if response.status_code == 429:
+        if response.status_code in (429, 502, 503, 504):
             wait = 2 ** attempt
-            print(f"Rate limited, aguardando {wait}s...")
+            print(f"Erro {response.status_code}, tentando novamente em {wait}s...")
             time.sleep(wait)
             continue
         response.raise_for_status()

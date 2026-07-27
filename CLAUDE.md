@@ -9,6 +9,8 @@ apresenta rankings + recomendações num dashboard Streamlit.
 - Rate limit aproximado: 60 req/min — SEMPRE usar o cache em data/raw/ e
   respeitar o delay entre chamadas em etl/extract.py. Nunca remover o cache
   do .gitignore.
+- Sob carga, a Jikan retorna 502/503/504 (não só 429); o retry com backoff
+  em `_cached_get` (etl/extract.py) cobre todos esses códigos.
 - Documentação: https://docs.api.jikan.moe/
 
 ## Estrutura
