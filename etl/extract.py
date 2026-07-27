@@ -31,7 +31,12 @@ def _cached_get(endpoint: str, params: dict | None = None) -> dict:
 
     url = f"{BASE_URL}{endpoint}"
     for attempt in range(1, MAX_RETRIES + 1):
-        response = requests.get(url, params=params, timeout=15)
+        # forca gzip/deflate: a API da Jikan retorna 504 quando o urllib3
+        # oferece "zstd" no Accept-Encoding (comportamento observado em prod)
+        response = requests.get(
+            url, params=params, timeout=15,
+            headers={"Accept-Encoding": "gzip, deflate"},
+        )
         if response.status_code == 429:
             wait = 2 ** attempt
             print(f"Rate limited, aguardando {wait}s...")
@@ -50,15 +55,20 @@ def _cached_get(endpoint: str, params: dict | None = None) -> dict:
 
 def fetch_top_anime(pages: int = 5) -> list[dict]:
     """Busca o ranking geral de animes (/top/anime), paginado."""
-    # TODO: iterar de 1 ate `pages`, acumular data["data"] de cada pagina
-    # dica: use _cached_get("/top/anime", {"page": n})
-    raise NotImplementedError
+    results = []
+    for n in range(1, pages + 1):
+        data = _cached_get("/top/anime", {"page": n})
+        page_data = data["data"]
+        if not page_data:
+            break
+        results.extend(page_data)
+    return results
 
 
 def fetch_season(year: int, season: str) -> list[dict]:
     """Busca todos os animes de uma temporada (/seasons/{year}/{season})."""
-    # dica: use _cached_get(f"/seasons/{year}/{season}")
-    raise NotImplementedError
+    data = _cached_get(f"/seasons/{year}/{season}")
+    return data["data"]
 
 
 if __name__ == "__main__":
