@@ -1,11 +1,15 @@
 """
 Carrega os DataFrames transformados no banco SQLite (ver db/schema.sql).
 """
+import json
 import sqlite3
 from pathlib import Path
 
+from transform import animes_to_dataframe, extract_genres, extract_studios
+
 DB_PATH = Path(__file__).resolve().parent.parent / "db" / "anime.db"
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "db" / "schema.sql"
+RAW_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
 
 
 def init_db() -> sqlite3.Connection:
@@ -47,14 +51,9 @@ def load_studios(conn: sqlite3.Connection, studios_df, anime_studios_df) -> None
     conn.commit()
 
 
-if __name__ == "__main__":
-    import json
-
-    from transform import animes_to_dataframe, extract_genres, extract_studios
-
-    RAW_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
-
-    raw_files = sorted(RAW_DIR.glob("*.json"))
+def load_from_raw_dir(raw_dir: Path = RAW_DIR) -> None:
+    """Le todos os JSON de raw_dir, transforma e recarrega db/anime.db do zero."""
+    raw_files = sorted(raw_dir.glob("*.json"))
     raw_records = []
     for raw_file in raw_files:
         raw_records.extend(json.loads(raw_file.read_text(encoding="utf-8"))["data"])
@@ -70,7 +69,11 @@ if __name__ == "__main__":
     conn.close()
 
     print(f"Banco atualizado em {DB_PATH}")
-    print(f"arquivos lidos de data/raw/: {[f.name for f in raw_files]}")
+    print(f"arquivos lidos de {raw_dir}: {[f.name for f in raw_files]}")
     print(f"animes: {len(animes_df)}")
     print(f"genres: {len(genres_df)}  |  anime_genres: {len(anime_genres_df)}")
     print(f"studios: {len(studios_df)}  |  anime_studios: {len(anime_studios_df)}")
+
+
+if __name__ == "__main__":
+    load_from_raw_dir()
