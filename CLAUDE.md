@@ -36,3 +36,10 @@ apresenta rankings + recomendações num dashboard Streamlit.
 - Funções de transformação sempre recebem/retornam pandas DataFrame
 - Ranking geral só considera animes com scored_by > 10000 (evita vieses de
   amostra pequena)
+
+## Commits
+- Siga Conventional Commits: `tipo(escopo): descrição`
+  - tipos: feat, fix, refactor, docs, test, chore
+  - exemplo: `feat(etl): adiciona retry para erros 5xx da Jikan`
+- Mensagens em português, no imperativo
+- Não incluir linha de Co-Authored-By ou "Generated with Claude Code"
