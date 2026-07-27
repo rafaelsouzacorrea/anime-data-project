@@ -16,19 +16,61 @@ def init_db() -> sqlite3.Connection:
 
 
 def load_animes(conn: sqlite3.Connection, animes_df) -> None:
-    # dica: animes_df.to_sql("animes", conn, if_exists="replace", index=False)
-    raise NotImplementedError
+    # to_sql(replace) derruba/recria a tabela com os dtypes do DataFrame:
+    # perde PRIMARY KEY, NOT NULL de title e a coluna updated_at do schema.
+    # Aceito aqui pois foi pedido explicitamente; por isso genres/studios
+    # usam INSERT OR IGNORE em vez deste padrao.
+    animes_df.to_sql("animes", conn, if_exists="replace", index=False)
 
 
 def load_genres(conn: sqlite3.Connection, genres_df, anime_genres_df) -> None:
-    raise NotImplementedError
+    conn.executemany(
+        "INSERT OR IGNORE INTO genres (genre_id, name) VALUES (?, ?)",
+        genres_df.itertuples(index=False, name=None),
+    )
+    conn.executemany(
+        "INSERT OR IGNORE INTO anime_genres (mal_id, genre_id) VALUES (?, ?)",
+        anime_genres_df.itertuples(index=False, name=None),
+    )
+    conn.commit()
 
 
 def load_studios(conn: sqlite3.Connection, studios_df, anime_studios_df) -> None:
-    raise NotImplementedError
+    conn.executemany(
+        "INSERT OR IGNORE INTO studios (studio_id, name) VALUES (?, ?)",
+        studios_df.itertuples(index=False, name=None),
+    )
+    conn.executemany(
+        "INSERT OR IGNORE INTO anime_studios (mal_id, studio_id) VALUES (?, ?)",
+        anime_studios_df.itertuples(index=False, name=None),
+    )
+    conn.commit()
 
 
 if __name__ == "__main__":
+    import json
+
+    from transform import animes_to_dataframe, extract_genres, extract_studios
+
+    RAW_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
+
+    raw_files = sorted(RAW_DIR.glob("*.json"))
+    raw_records = []
+    for raw_file in raw_files:
+        raw_records.extend(json.loads(raw_file.read_text(encoding="utf-8"))["data"])
+
+    animes_df = animes_to_dataframe(raw_records)
+    genres_df, anime_genres_df = extract_genres(raw_records)
+    studios_df, anime_studios_df = extract_studios(raw_records)
+
     conn = init_db()
-    print(f"Banco inicializado em {DB_PATH}")
+    load_animes(conn, animes_df)
+    load_genres(conn, genres_df, anime_genres_df)
+    load_studios(conn, studios_df, anime_studios_df)
     conn.close()
+
+    print(f"Banco atualizado em {DB_PATH}")
+    print(f"arquivos lidos de data/raw/: {[f.name for f in raw_files]}")
+    print(f"animes: {len(animes_df)}")
+    print(f"genres: {len(genres_df)}  |  anime_genres: {len(anime_genres_df)}")
+    print(f"studios: {len(studios_df)}  |  anime_studios: {len(anime_studios_df)}")
